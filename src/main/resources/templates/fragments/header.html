@@ -1,0 +1,50 @@
+<div th:fragment="header" class="top-header">
+
+    <!-- Left: Sidebar Toggle & Search -->
+    <div class="header-left">
+
+        <button class="icon-btn sidebar-toggle"
+                id="sidebarToggle"
+                type="button"
+                aria-label="Toggle sidebar">
+            ☰
+        </button>
+
+        <div class="header-search">
+            <span>⌕</span>
+            <input type="search"
+                   placeholder="Search anything..."
+                   aria-label="Search">
+        </div>
+
+    </div>
+
+    <!-- Right: Theme & Employee -->
+    <div class="header-actions">
+
+        <button class="icon-btn"
+                id="themeToggle"
+                type="button"
+                title="Change theme">
+            ☾
+        </button>
+
+        <div class="employee-profile">
+
+            <div class="profile-avatar">👤</div>
+
+            <div class="profile-info">
+                <strong th:text="${employeeName}">
+                    Demo Employee
+                </strong>
+
+                <span th:text="${role}">
+                    EMPLOYER
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

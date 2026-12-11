@@ -1,0 +1,115 @@
+<aside th:fragment="sidebar(activePage, role)"
+       class="sidebar"
+       id="sidebar">
+
+    <div class="sidebar-brand">
+
+        <div class="brand-logo">☕</div>
+
+        <div class="brand-text">
+            <h2>Makanak</h2>
+            <span>CAFÉ MANAGEMENT</span>
+        </div>
+
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <p class="menu-label">MAIN MENU</p>
+
+    <nav class="sidebar-nav">
+
+        <!-- Shared Dashboard -->
+        <a th:href="@{/dashboard}"
+           class="nav-link"
+           th:classappend="${activePage == 'dashboard'} ? ' active' : ''">
+            <span class="nav-icon">◫</span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+        <!-- Waiter Navigation -->
+        <div th:if="${role == 'WAITER'}">
+
+            <a href="/menu"
+               class="nav-link"
+               th:classappend="${activePage == 'menu'} ? ' active' : ''">
+                <span class="nav-icon">☕</span>
+                <span class="nav-text">Menu</span>
+            </a>
+
+            <a href="/orders/create" class="nav-link">
+                <span class="nav-icon">＋</span>
+                <span class="nav-text">Create Order</span>
+            </a>
+
+            <a href="/tables" class="nav-link">
+                <span class="nav-icon">⊞</span>
+                <span class="nav-text">Tables</span>
+            </a>
+
+        </div>
+
+        <!-- Cashier Navigation -->
+        <div th:if="${role == 'CASHIER'}">
+
+            <a href="/cashier/pending-bills" class="nav-link">
+                <span class="nav-icon">◫</span>
+                <span class="nav-text">Pending Bills</span>
+            </a>
+
+        </div>
+
+        <!-- Employer Navigation -->
+        <div th:if="${role == 'EMPLOYER'}">
+
+            <p class="menu-label">MANAGEMENT</p>
+
+            <a href="/employer/employees" class="nav-link">
+                <span class="nav-icon">◈</span>
+                <span class="nav-text">Employees</span>
+            </a>
+
+            <a href="/employer/shifts" class="nav-link">
+                <span class="nav-icon">◔</span>
+                <span class="nav-text">Shifts</span>
+            </a>
+
+            <a href="/employer/menu" class="nav-link">
+                <span class="nav-icon">☕</span>
+                <span class="nav-text">Menu Management</span>
+            </a>
+
+            <a href="/employer/offers" class="nav-link">
+                <span class="nav-icon">%</span>
+                <span class="nav-text">Offers</span>
+            </a>
+
+            <p class="menu-label">BUSINESS</p>
+
+            <a href="/employer/reports" class="nav-link">
+                <span class="nav-icon">▤</span>
+                <span class="nav-text">Reports</span>
+            </a>
+
+            <a href="/employer/history" class="nav-link">
+                <span class="nav-icon">◷</span>
+                <span class="nav-text">History</span>
+            </a>
+
+            <a href="/employer/settings" class="nav-link">
+                <span class="nav-icon">⚙</span>
+                <span class="nav-text">Settings</span>
+            </a>
+
+        </div>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="sidebar-logout-btn">
+            <span class="nav-icon">↪</span>
+            <span class="nav-text">Logout</span>
+        </a>
+    </div>
+
+</aside>

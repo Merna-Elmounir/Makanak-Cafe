@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:fragment="mainLayout(pageTitle, activePage, content)">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${pageTitle} + ' | Makanak Café'">
+        Makanak Café
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/components.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar :: sidebar(${activePage}, ${role})}">
+    </div>
+
+    <!-- Main Area -->
+    <div class="main-area">
+
+        <!-- Header -->
+        <div th:replace="~{fragments/header :: header}">
+        </div>
+
+        <!-- Page Content -->
+        <main class="content-area">
+
+            <div th:replace="${content}"></div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script th:src="@{/js/layout.js}"></script>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: mainLayout('Dashboard', 'dashboard', ~{::pageContent})}">
+
+<body>
+
+<section th:fragment="pageContent">
+
+    <div class="page-heading">
+        <div>
+            <h1>Welcome to Makanak Café</h1>
+            <p class="page-description">
+                Here's what's happening at Makanak Café today.
+            </p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p class="stat-title">Today's Sales</p>
+            <h2>--</h2>
+            <span class="stat-note">Awaiting database connection</span>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-title">Total Orders</p>
+            <h2>--</h2>
+            <span class="stat-note">Awaiting database connection</span>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-title">Paid Orders</p>
+            <h2>--</h2>
+            <span class="stat-note">Awaiting database connection</span>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-title">Active Employees</p>
+            <h2>--</h2>
+            <span class="stat-note">Awaiting database connection</span>
+        </div>
+
+    </div>
+
+    <div class="dashboard-bottom">
+
+        <div class="content-card">
+            <h3>Recent Orders</h3>
+            <p>Recent orders will appear here.</p>
+        </div>
+
+        <div class="content-card">
+            <h3>Quick Overview</h3>
+            <p>Your café activity summary will appear here.</p>
+        </div>
+
+    </div>
+
+</section>
+
+</body>
+</html>
