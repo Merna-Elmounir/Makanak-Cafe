@@ -30,21 +30,32 @@
         <!-- Waiter Navigation -->
         <div th:if="${role == 'WAITER'}">
 
-            <a href="/menu"
+            <a th:href="@{/menu}"
                class="nav-link"
                th:classappend="${activePage == 'menu'} ? ' active' : ''">
                 <span class="nav-icon">☕</span>
                 <span class="nav-text">Menu</span>
             </a>
 
-            <a href="/orders/create" class="nav-link">
+            <a th:href="@{/orders/create}"
+               class="nav-link"
+               th:classappend="${activePage == 'create-order'} ? ' active' : ''">
                 <span class="nav-icon">＋</span>
                 <span class="nav-text">Create Order</span>
             </a>
 
-            <a href="/tables" class="nav-link">
+            <a th:href="@{/tables}"
+               class="nav-link"
+               th:classappend="${activePage == 'tables'} ? ' active' : ''">
                 <span class="nav-icon">⊞</span>
                 <span class="nav-text">Tables</span>
+            </a>
+
+            <a th:href="@{/orders/active}"
+               class="nav-link"
+               th:classappend="${activePage == 'active-orders'} ? ' active' : ''">
+                <span class="nav-icon">◔</span>
+                <span class="nav-text">Active Orders</span>
             </a>
 
         </div>
@@ -52,7 +63,9 @@
         <!-- Cashier Navigation -->
         <div th:if="${role == 'CASHIER'}">
 
-            <a href="/cashier/pending-bills" class="nav-link">
+            <a th:href="@{/cashier/pending-bills}"
+               class="nav-link"
+               th:classappend="${activePage == 'pending-bills'} ? ' active' : ''">
                 <span class="nav-icon">◫</span>
                 <span class="nav-text">Pending Bills</span>
             </a>
@@ -64,39 +77,53 @@
 
             <p class="menu-label">MANAGEMENT</p>
 
-            <a href="/employer/employees" class="nav-link">
+            <a th:href="@{/employer/employees}"
+               class="nav-link"
+               th:classappend="${activePage == 'employees'} ? ' active' : ''">
                 <span class="nav-icon">◈</span>
                 <span class="nav-text">Employees</span>
             </a>
 
-            <a href="/employer/shifts" class="nav-link">
+            <a th:href="@{/employer/shifts}"
+               class="nav-link"
+               th:classappend="${activePage == 'shifts'} ? ' active' : ''">
                 <span class="nav-icon">◔</span>
                 <span class="nav-text">Shifts</span>
             </a>
 
-            <a href="/employer/menu" class="nav-link">
+            <a th:href="@{/employer/menu}"
+               class="nav-link"
+               th:classappend="${activePage == 'menu-management'} ? ' active' : ''">
                 <span class="nav-icon">☕</span>
                 <span class="nav-text">Menu Management</span>
             </a>
 
-            <a href="/employer/offers" class="nav-link">
+            <a th:href="@{/employer/offers}"
+               class="nav-link"
+               th:classappend="${activePage == 'offers'} ? ' active' : ''">
                 <span class="nav-icon">%</span>
                 <span class="nav-text">Offers</span>
             </a>
 
             <p class="menu-label">BUSINESS</p>
 
-            <a href="/employer/reports" class="nav-link">
+            <a th:href="@{/employer/reports}"
+               class="nav-link"
+               th:classappend="${activePage == 'reports'} ? ' active' : ''">
                 <span class="nav-icon">▤</span>
                 <span class="nav-text">Reports</span>
             </a>
 
-            <a href="/employer/history" class="nav-link">
+            <a th:href="@{/employer/history}"
+               class="nav-link"
+               th:classappend="${activePage == 'history'} ? ' active' : ''">
                 <span class="nav-icon">◷</span>
                 <span class="nav-text">History</span>
             </a>
 
-            <a href="/employer/settings" class="nav-link">
+            <a th:href="@{/employer/settings}"
+               class="nav-link"
+               th:classappend="${activePage == 'settings'} ? ' active' : ''">
                 <span class="nav-icon">⚙</span>
                 <span class="nav-text">Settings</span>
             </a>
@@ -106,7 +133,7 @@
     </nav>
 
     <div class="sidebar-footer">
-        <a href="/logout" class="sidebar-logout-btn">
+        <a th:href="@{/logout}" class="sidebar-logout-btn">
             <span class="nav-icon">↪</span>
             <span class="nav-text">Logout</span>
         </a>

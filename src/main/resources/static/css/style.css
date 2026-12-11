@@ -47,7 +47,9 @@
 2. GENERAL SETTINGS
 ========================================= */
 
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -550,111 +552,7 @@ button {
 
 
 /* =========================================
-10. SHARED BUTTONS
-========================================= */
-
-.btn {
-    padding: 10px 18px;
-
-    border: none;
-    border-radius: 8px;
-
-    font-size: 12px;
-    font-weight: 500;
-
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.btn-primary {
-    background: var(--primary);
-    color: white;
-}
-
-.btn-primary:hover {
-    background: var(--primary-hover);
-}
-
-.btn-secondary {
-    background: var(--background);
-    color: var(--text);
-    border: 1px solid var(--border);
-}
-
-
-/* =========================================
-11. SHARED CARDS
-========================================= */
-
-.card {
-    background: var(--surface);
-
-    border: 1px solid var(--border);
-    border-radius: 14px;
-
-    padding: 22px;
-
-    box-shadow: var(--shadow);
-}
-
-
-/* =========================================
-12. STATUS BADGES
-========================================= */
-
-.status-badge {
-    display: inline-block;
-
-    padding: 5px 10px;
-
-    border-radius: 20px;
-
-    font-size: 10px;
-    font-weight: 500;
-}
-
-.status-success {
-    background: #E1EDE3;
-    color: #477452;
-}
-
-.status-warning {
-    background: #F8EDD8;
-    color: #A77A2F;
-}
-
-.status-danger {
-    background: #F5E1DE;
-    color: #A84D43;
-}
-
-.status-info {
-    background: #E1EAF0;
-    color: #54748C;
-}
-
-
-/* =========================================
-13. SHARED SECTION TITLES
-========================================= */
-
-.section-title {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 18px;
-}
-
-.empty-state {
-    padding: 35px;
-    text-align: center;
-
-    color: var(--secondary-text);
-    font-size: 12px;
-}
-
-
-/* =========================================
-14. RESPONSIVE DESIGN
+10. RESPONSIVE DESIGN
 ========================================= */
 
 /* Tablets */

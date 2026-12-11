@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: mainLayout(${pageTitle}, ${activePage}, ~{::pageContent})}">
+
+<body>
+
+<section th:fragment="pageContent">
+
+    <div class="page-heading">
+        <h1 th:text="${pageTitle}">Page Title</h1>
+        <p class="page-description">
+            This route is connected and ready for feature integration.
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title" th:text="${pageTitle}">Section</h3>
+            <span class="status-badge status-info">Pending Integration</span>
+        </div>
+        <div class="empty-state">
+            Placeholder view for <strong th:text="${activePage}">route</strong>. Team member can replace this template when ready.
+        </div>
+    </div>
+
+</section>
+
+</body>
+</html>
