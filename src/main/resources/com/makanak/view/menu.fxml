@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:id="root"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.makanak.controller.MenuController"
+            styleClass="app-shell"
+            stylesheets="@../css/main.css,@../css/menu.css">
+
+    <top>
+        <HBox fx:id="appHeader" styleClass="app-header" alignment="CENTER_LEFT" spacing="16">
+            <padding>
+                <Insets top="16" right="28" bottom="16" left="28"/>
+            </padding>
+            <StackPane styleClass="logo-mark" minWidth="44" minHeight="44" prefWidth="44" prefHeight="44">
+                <ImageView fx:id="headerLogoView" fitWidth="40" fitHeight="40" preserveRatio="true"/>
+            </StackPane>
+            <VBox spacing="2">
+                <Label fx:id="cafeNameLabel" text="Makanak Café" styleClass="brand-title"/>
+                <Label text="Staff menu" styleClass="brand-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <VBox alignment="CENTER_RIGHT" spacing="2">
+                <Label fx:id="employeeNameLabel" text="Employee" styleClass="header-name"/>
+                <Label fx:id="employeeRoleLabel" text="Role" styleClass="header-role"/>
+            </VBox>
+            <Button text="Logout" styleClass="ghost-button" onAction="#onLogoutPlaceholder"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox styleClass="workspace" spacing="18">
+            <padding>
+                <Insets top="22" right="28" bottom="22" left="28"/>
+            </padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="16">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="Menu" styleClass="page-title"/>
+                    <Label text="Browse categories and products. Add to Order is sent to Person 5 (orders)."
+                           styleClass="page-subtitle"/>
+                    <Label text="Demonstration catalog — Person 2's MySQL connection comes next."
+                           styleClass="sample-note"/>
+                </VBox>
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <TextField fx:id="searchField" promptText="Search by product name" styleClass="search-field"
+                               prefWidth="260"/>
+                    <ComboBox fx:id="availabilityFilter" styleClass="filter-combo" prefWidth="180"
+                              promptText="Availability"/>
+                </HBox>
+            </HBox>
+
+            <HBox spacing="18" VBox.vgrow="ALWAYS">
+                <VBox spacing="10" minWidth="200" prefWidth="200" styleClass="category-panel">
+                    <Label text="Categories" styleClass="category-panel-title"/>
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="product-scroll">
+                        <VBox fx:id="categoryList" spacing="8">
+                            <padding>
+                                <Insets top="2" right="4" bottom="8" left="2"/>
+                            </padding>
+                        </VBox>
+                    </ScrollPane>
+                </VBox>
+                <VBox spacing="10" HBox.hgrow="ALWAYS">
+                    <Label fx:id="resultCountLabel" styleClass="result-count"/>
+                    <StackPane VBox.vgrow="ALWAYS">
+                        <ScrollPane fx:id="productScroll" fitToWidth="true" styleClass="product-scroll" hbarPolicy="NEVER">
+                            <TilePane fx:id="productGrid" styleClass="product-grid" hgap="18" vgap="18"
+                                      prefTileWidth="248" prefTileHeight="420" tileAlignment="TOP_LEFT">
+                                <padding>
+                                    <Insets top="4" right="8" bottom="12" left="4"/>
+                                </padding>
+                            </TilePane>
+                        </ScrollPane>
+                        <VBox fx:id="emptyState" alignment="CENTER" spacing="8" styleClass="empty-state" visible="false"
+                              managed="false">
+                            <Label text="No matching products" styleClass="empty-title"/>
+                            <Label text="Try another category, clear the search, or change the availability filter."
+                                   styleClass="empty-copy"/>
+                        </VBox>
+                    </StackPane>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

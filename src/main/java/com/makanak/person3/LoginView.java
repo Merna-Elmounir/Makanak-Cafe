@@ -7,6 +7,8 @@ import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+import java.util.function.Consumer;
+
 public class LoginView extends BorderPane {
 
     private TextField usernameField;
@@ -15,8 +17,17 @@ public class LoginView extends BorderPane {
     private Label messageLabel;
 
     private LoginController loginController = new LoginController();
+    private AuthenticationService authenticationService = new AuthenticationService();
+
+    private Consumer<Employee> onLoginSuccess;
 
     public LoginView() {
+        this(employee -> {});
+    }
+
+    public LoginView(Consumer<Employee> onLoginSuccess) {
+
+        this.onLoginSuccess = onLoginSuccess;
 
         HBox mainLayout = new HBox();
         mainLayout.setPrefSize(950, 600);
@@ -106,6 +117,7 @@ public class LoginView extends BorderPane {
         );
 
         showPasswordButton.setOnAction(e -> {
+
             boolean show = !visiblePasswordField.isVisible();
 
             visiblePasswordField.setVisible(show);
@@ -166,6 +178,7 @@ public class LoginView extends BorderPane {
         setCenter(mainLayout);
     }
 
+    // Login Validation and Authentication
     private void validateLogin() {
 
         String username = usernameField.getText().trim();
@@ -176,11 +189,34 @@ public class LoginView extends BorderPane {
         if (errorMessage != null) {
             messageLabel.setStyle("-fx-text-fill: #B65345;");
             messageLabel.setText(errorMessage);
-        } else {
-            messageLabel.setStyle("-fx-text-fill: #B98250;");
-            messageLabel.setText(
-                    "Form is valid. Database authentication is not connected yet."
-            );
+            return;
         }
+
+        Employee employee = authenticationService.authenticate(username, password);
+
+        if (employee == null) {
+            messageLabel.setStyle("-fx-text-fill: #B65345;");
+            messageLabel.setText(
+                    "Invalid username or password, or account is inactive."
+            );
+            return;
+        }
+
+        String dashboard = loginController.completeLogin(
+                employee.getEmployeeId(),
+                employee.getUsername(),
+                employee.getRole()
+        );
+
+        if (dashboard == null) {
+            messageLabel.setStyle("-fx-text-fill: #B65345;");
+            messageLabel.setText("Invalid employee role.");
+            return;
+        }
+
+        messageLabel.setStyle("-fx-text-fill: #2E7D32;");
+        messageLabel.setText("Login successful!");
+
+        onLoginSuccess.accept(employee);
     }
 }

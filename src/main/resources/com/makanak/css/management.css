@@ -1,0 +1,106 @@
+.sidebar {
+    -fx-background-color: -mcms-soft-white;
+    -fx-border-color: transparent -mcms-line transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.nav-section-label {
+    -fx-text-fill: -mcms-caramel;
+    -fx-font-family: "DM Sans SemiBold";
+    -fx-font-size: 11px;
+    -fx-padding: 12 0 0 4;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -mcms-dark-roast;
+    -fx-background-radius: 12;
+    -fx-padding: 10 12 10 12;
+    -fx-alignment: CENTER_LEFT;
+    -fx-cursor: hand;
+    -fx-font-family: "DM Sans Medium";
+}
+
+.nav-button:hover {
+    -fx-background-color: -mcms-cream;
+}
+
+.nav-button-active {
+    -fx-background-color: -mcms-espresso;
+    -fx-text-fill: -mcms-soft-white;
+}
+
+.sidebar-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: -mcms-dark-roast;
+    -fx-opacity: 0.75;
+}
+
+.mgmt-table {
+    -fx-background-color: -mcms-soft-white;
+    -fx-background-radius: 16;
+    -fx-border-color: -mcms-line;
+    -fx-border-radius: 16;
+}
+
+.mgmt-table .column-header-background {
+    -fx-background-color: -mcms-cream;
+}
+
+.mgmt-table .column-header, .mgmt-table .filler {
+    -fx-background-color: transparent;
+    -fx-size: 36px;
+}
+
+.mgmt-table .table-row-cell {
+    -fx-background-color: -mcms-soft-white;
+    -fx-border-color: transparent transparent -mcms-line transparent;
+}
+
+.form-card {
+    -fx-background-color: -mcms-soft-white;
+    -fx-background-radius: 16;
+    -fx-border-color: -mcms-line;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(56, 37, 31, 0.08), 14, 0, 0, 4);
+}
+
+.form-label {
+    -fx-font-family: "DM Sans Medium";
+    -fx-text-fill: -mcms-dark-roast;
+    -fx-font-size: 12px;
+}
+
+.form-error {
+    -fx-text-fill: -mcms-terracotta;
+    -fx-font-family: "DM Sans Medium";
+}
+
+.text-area {
+    -fx-background-color: -mcms-soft-white;
+    -fx-background-radius: 12;
+    -fx-border-color: -mcms-line;
+    -fx-border-radius: 12;
+}
+
+.text-area .content {
+    -fx-background-color: -mcms-soft-white;
+}
+
+.category-chip-active {
+    -fx-background-color: -mcms-espresso;
+    -fx-text-fill: -mcms-soft-white;
+    -fx-border-color: -mcms-espresso;
+}
+
+.product-card {
+    -fx-min-height: 420;
+    -fx-pref-height: 420;
+    -fx-max-height: 420;
+}
+
+.card-copy {
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-max-height: 40;
+}

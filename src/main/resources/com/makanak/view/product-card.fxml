@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:id="cardRoot"
+      fx:controller="com.makanak.controller.ProductCardController"
+      styleClass="product-card"
+      prefWidth="248"
+      minWidth="248"
+      maxWidth="248"
+      minHeight="420"
+      prefHeight="420"
+      maxHeight="420"
+      spacing="0">
+
+    <StackPane styleClass="card-image-wrap" minHeight="150" prefHeight="150" maxHeight="150">
+        <ImageView fx:id="productImage" fitWidth="248" fitHeight="150" preserveRatio="false" smooth="true"/>
+        <StackPane fx:id="imagePlaceholder" styleClass="image-placeholder" visible="false" managed="true">
+            <Label fx:id="placeholderLetter" styleClass="placeholder-letter"/>
+        </StackPane>
+    </StackPane>
+
+    <VBox spacing="8" styleClass="card-body" VBox.vgrow="ALWAYS">
+        <padding>
+            <Insets top="14" right="14" bottom="14" left="14"/>
+        </padding>
+        <HBox alignment="CENTER_LEFT" spacing="8" minHeight="28">
+            <Label fx:id="nameLabel" styleClass="card-title" wrapText="true" maxWidth="140"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="availabilityLabel" styleClass="status-pill"/>
+        </HBox>
+        <Label fx:id="descriptionLabel" styleClass="card-copy" wrapText="true" minHeight="40" prefHeight="40" maxHeight="40"/>
+        <Label fx:id="categoryLabel" styleClass="category-tag"/>
+        <Label fx:id="priceLabel" styleClass="card-price"/>
+        <Region fx:id="cardSpacer" VBox.vgrow="ALWAYS" minHeight="8"/>
+        <Button fx:id="addToOrderButton" text="Add to Order" maxWidth="Infinity"
+                styleClass="primary-button" onAction="#onAddToOrder"/>
+    </VBox>
+</VBox>

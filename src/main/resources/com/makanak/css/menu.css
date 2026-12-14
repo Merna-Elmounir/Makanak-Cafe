@@ -1,0 +1,204 @@
+.app-shell {
+    -fx-background-color: -mcms-cream;
+}
+
+.app-header {
+    -fx-background-color: -mcms-soft-white;
+    -fx-border-color: transparent transparent -mcms-line transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-effect: dropshadow(gaussian, rgba(56, 37, 31, 0.06), 12, 0, 0, 3);
+}
+
+.logo-mark {
+    -fx-background-color: transparent;
+    -fx-background-radius: 22;
+}
+
+.logo-letter {
+    -fx-text-fill: -mcms-cream;
+    -fx-font-family: "DM Serif Display";
+    -fx-font-size: 20px;
+}
+
+.brand-title {
+    -fx-font-family: "DM Serif Display";
+    -fx-font-size: 22px;
+    -fx-text-fill: -mcms-espresso;
+}
+
+.brand-subtitle,
+.header-role,
+.page-subtitle,
+.sample-note,
+.result-count,
+.card-copy,
+.empty-copy {
+    -fx-text-fill: -mcms-dark-roast;
+    -fx-opacity: 0.82;
+}
+
+.brand-subtitle,
+.header-role {
+    -fx-font-size: 12px;
+}
+
+.header-name {
+    -fx-font-family: "DM Sans SemiBold";
+    -fx-text-fill: -mcms-espresso;
+}
+
+.workspace {
+    -fx-background-color: -mcms-cream;
+}
+
+.page-title {
+    -fx-font-family: "DM Serif Display";
+    -fx-font-size: 34px;
+    -fx-text-fill: -mcms-espresso;
+}
+
+.sample-note {
+    -fx-font-size: 12px;
+    -fx-text-fill: -mcms-caramel;
+    -fx-opacity: 1;
+}
+
+.category-panel {
+    -fx-background-color: -mcms-soft-white;
+    -fx-background-radius: 16;
+    -fx-border-color: -mcms-line;
+    -fx-border-radius: 16;
+    -fx-padding: 14 12 14 12;
+}
+
+.category-panel-title {
+    -fx-font-family: "DM Sans SemiBold";
+    -fx-text-fill: -mcms-espresso;
+    -fx-font-size: 13px;
+}
+
+.category-bar {
+    -fx-padding: 2 0 4 0;
+}
+
+.category-chip {
+    -fx-background-color: -mcms-soft-white;
+    -fx-text-fill: -mcms-dark-roast;
+    -fx-background-radius: 14;
+    -fx-background-insets: 0;
+    -fx-border-color: -mcms-line;
+    -fx-border-radius: 14;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+    -fx-font-family: "DM Sans Medium";
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.category-chip:hover {
+    -fx-border-color: -mcms-caramel;
+}
+
+.category-chip:selected, .category-chip-active {
+    -fx-background-color: -mcms-espresso;
+    -fx-text-fill: -mcms-soft-white;
+    -fx-border-color: -mcms-espresso;
+}
+
+.product-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.product-scroll .viewport {
+    -fx-background-color: transparent;
+}
+
+.product-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.product-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: -mcms-milk;
+    -fx-background-radius: 8;
+}
+
+.product-grid {
+    -fx-background-color: transparent;
+}
+
+.product-card {
+    -fx-background-color: -mcms-soft-white;
+    -fx-background-radius: 18;
+    -fx-border-color: rgba(56, 37, 31, 0.06);
+    -fx-border-radius: 18;
+    -fx-effect: dropshadow(gaussian, rgba(56, 37, 31, 0.10), 18, 0, 0, 6);
+}
+
+.card-image-wrap {
+    -fx-background-color: -mcms-milk;
+    -fx-background-radius: 18 18 0 0;
+}
+
+.image-placeholder {
+    -fx-background-color: linear-gradient(to bottom right, #E7D9C6, #B98250);
+}
+
+.placeholder-letter {
+    -fx-font-family: "DM Serif Display";
+    -fx-font-size: 42px;
+    -fx-text-fill: -mcms-soft-white;
+}
+
+.card-title {
+    -fx-font-family: "DM Serif Display";
+    -fx-font-size: 18px;
+    -fx-text-fill: -mcms-espresso;
+}
+
+.card-copy {
+    -fx-font-size: 12.5px;
+    -fx-wrap-text: true;
+}
+
+.category-tag {
+    -fx-text-fill: -mcms-caramel;
+    -fx-font-family: "DM Sans Medium";
+    -fx-font-size: 11px;
+}
+
+.card-price {
+    -fx-font-family: "DM Sans SemiBold";
+    -fx-font-size: 16px;
+    -fx-text-fill: -mcms-espresso;
+}
+
+.product-card-unavailable {
+    -fx-opacity: 0.72;
+}
+
+.product-card-unavailable .card-image-wrap {
+    -fx-opacity: 0.7;
+}
+
+.empty-state {
+    -fx-background-color: -mcms-soft-white;
+    -fx-background-radius: 18;
+    -fx-border-color: -mcms-line;
+    -fx-border-radius: 18;
+    -fx-padding: 48 24 48 24;
+    -fx-max-height: 220;
+}
+
+.empty-title {
+    -fx-font-family: "DM Serif Display";
+    -fx-font-size: 22px;
+    -fx-text-fill: -mcms-espresso;
+}
+
+.result-count {
+    -fx-font-size: 12px;
+    -fx-font-family: "DM Sans Medium";
+}

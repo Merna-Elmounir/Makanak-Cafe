@@ -43,4 +43,5 @@ public class Employee {
     public boolean isActive() {
         return active;
     }
+
 }

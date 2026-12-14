@@ -1,4 +1,3 @@
-
 package com.makanak.person8;
 
 import javafx.application.Application;
@@ -17,8 +16,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 import java.time.YearMonth;
-import com.makanak.person8.service.SalesReportService;
 
+import com.makanak.person8.service.SalesReportService;
 import com.makanak.person8.database.DatabaseConnection;
 import com.makanak.person8.model.Offer;
 import com.makanak.person8.model.Order;
@@ -27,9 +26,16 @@ import com.makanak.person8.service.OfferService;
 import com.makanak.person8.service.OrderService;
 import com.makanak.person8.service.PaymentService;
 
+import com.makanak.person3.LoginView;
+import com.makanak.person3.Employee;
+import com.makanak.person3.UserSession;
+import com.makanak.person3.RoleManager;
+
 public class Main extends Application {
 
     private BorderPane root;
+    private Stage primaryStage;
+    private Employee currentEmployee;
 
     private final String brown = "#713F20";
     private final String dark = "#382719";
@@ -39,6 +45,8 @@ public class Main extends Application {
     // START APPLICATION
     @Override
     public void start(Stage stage) {
+
+        primaryStage = stage;
 
         Connection connection = DatabaseConnection.getConnection();
 
@@ -50,7 +58,57 @@ public class Main extends Application {
             } catch (Exception e) {
                 e.printStackTrace();
             }
+        } else {
+            System.out.println("Database connection failed!");
         }
+
+        stage.setTitle("Makanak Café Management System");
+        stage.setMinWidth(1100);
+        stage.setMinHeight(700);
+
+        showLoginScreen();
+
+        stage.show();
+    }
+
+    // LOGIN SCREEN
+    private void showLoginScreen() {
+
+        LoginView loginView = new LoginView(this::handleLoginSuccess);
+
+        Scene scene = new Scene(loginView, 950, 600);
+
+        primaryStage.setScene(scene);
+        primaryStage.setTitle("Makanak Café - Login");
+    }
+
+    // HANDLE SUCCESSFUL LOGIN
+    private void handleLoginSuccess(Employee employee) {
+
+        currentEmployee = employee;
+
+        if (!RoleManager.EMPLOYER.equalsIgnoreCase(employee.getRole())) {
+
+            showAlert(
+                    Alert.AlertType.INFORMATION,
+                    "Dashboard Not Available",
+                    "Your account is authenticated successfully, but the " +
+                            employee.getRole() +
+                            " dashboard is not available yet."
+            );
+
+            UserSession.logout();
+            currentEmployee = null;
+
+            showLoginScreen();
+            return;
+        }
+
+        showEmployerDashboard();
+    }
+
+    // EMPLOYER DASHBOARD
+    private void showEmployerDashboard() {
 
         root = new BorderPane();
         root.setStyle("-fx-background-color: " + cream + ";");
@@ -60,14 +118,19 @@ public class Main extends Application {
         root.setCenter(createDashboard());
 
         Scene scene = new Scene(root, 1350, 850);
-        scene.getStylesheets().add(
-            getClass().getResource("/styles/design-system.css").toExternalForm()
-            );
-        stage.setTitle("Makanak Café Management System");
-        stage.setMinWidth(1100);
-        stage.setMinHeight(700);
-        stage.setScene(scene);
-        stage.show();
+
+        var stylesheet = getClass().getResource(
+                "/styles/design-system.css"
+        );
+
+        if (stylesheet != null) {
+            scene.getStylesheets().add(stylesheet.toExternalForm());
+        }
+
+        primaryStage.setTitle("Makanak Café Management System");
+        primaryStage.setMinWidth(1100);
+        primaryStage.setMinHeight(700);
+        primaryStage.setScene(scene);
     }
 
     // SIDEBAR
@@ -81,8 +144,8 @@ public class Main extends Application {
         Label logo = new Label("☕\nMakanak\nC A F E");
         logo.setFont(Font.font("Arial", 25));
         logo.setStyle(
-            "-fx-text-fill: " + brown +
-            "; -fx-font-weight: bold;"
+                "-fx-text-fill: " + brown +
+                        "; -fx-font-weight: bold;"
         );
         logo.setMaxWidth(Double.MAX_VALUE);
         logo.setAlignment(Pos.CENTER);
@@ -93,11 +156,11 @@ public class Main extends Application {
         sidebar.getChildren().add(logo);
 
         sidebar.getChildren().addAll(
-            navButton("⌂", "Home", true),
-            navButton("◇", "Offers & Discounts", false),
-            navButton("▤", "Order History", false),
-            navButton("▣", "Payment History", false),
-            navButton("▥", "Sales Reports", false)
+                navButton("⌂", "Home", true),
+                navButton("◇", "Offers & Discounts", false),
+                navButton("▤", "Order History", false),
+                navButton("▣", "Payment History", false),
+                navButton("▥", "Sales Reports", false)
         );
 
         sidebar.getChildren().add(space);
@@ -118,14 +181,24 @@ public class Main extends Application {
         String color = active ? white : dark;
 
         button.setStyle(
-            "-fx-background-color: " + background + ";" +
-            "-fx-text-fill: " + color + ";" +
-            "-fx-font-size: 14px;" +
-            "-fx-background-radius: 12;" +
-            "-fx-cursor: hand;"
+                "-fx-background-color: " + background + ";" +
+                        "-fx-text-fill: " + color + ";" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-background-radius: 12;" +
+                        "-fx-cursor: hand;"
         );
 
         button.setOnAction(e -> {
+
+            if (name.equals("Logout")) {
+
+                UserSession.logout();
+                currentEmployee = null;
+
+                showLoginScreen();
+                return;
+            }
+
             if (name.equals("Home")) {
                 root.setCenter(createDashboard());
             } else {
@@ -146,7 +219,11 @@ public class Main extends Application {
 
         VBox welcome = new VBox(5);
 
-        Label title = new Label("Welcome, Admin!");
+        String employeeName = currentEmployee != null
+                ? currentEmployee.getFullName()
+                : "User";
+
+        Label title = new Label("Welcome, " + employeeName + "!");
         title.setFont(Font.font("Arial", 24));
         title.setStyle("-fx-font-weight: bold;");
 
@@ -160,15 +237,26 @@ public class Main extends Application {
         search.setPrefWidth(300);
         search.setPrefHeight(45);
         search.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-background-radius: 25;" +
-            "-fx-border-radius: 25;"
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 25;" +
+                        "-fx-border-radius: 25;"
         );
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label profile = new Label("👤    Admin\n         Person 8");
+        String username = currentEmployee != null
+                ? currentEmployee.getUsername()
+                : "User";
+
+        String role = currentEmployee != null
+                ? currentEmployee.getRole()
+                : "Employee";
+
+        Label profile = new Label(
+                "👤    " + username + "\n         " + role
+        );
+
         profile.setFont(Font.font("Arial", 16));
         profile.setStyle("-fx-text-fill: " + brown + ";");
 
@@ -176,7 +264,7 @@ public class Main extends Application {
         notification.setFont(Font.font(25));
 
         header.getChildren().addAll(
-            welcome, spacer, search, profile, notification
+                welcome, spacer, search, profile, notification
         );
 
         return header;
@@ -191,9 +279,9 @@ public class Main extends Application {
         HBox cards = new HBox(18);
 
         cards.getChildren().addAll(
-            createCard("Total Orders", "21,375", "+2.33%"),
-            createCard("New Customers", "1,012", "+32.40%"),
-            createCard("Total Sales", "$24,254", "+25%")
+                createCard("Total Orders", "21,375", "+2.33%"),
+                createCard("New Customers", "1,012", "+32.40%"),
+                createCard("Total Sales", "$24,254", "+25%")
         );
 
         HBox analyticsSection = new HBox(18);
@@ -205,20 +293,20 @@ public class Main extends Application {
         trendingCard.setPrefWidth(310);
 
         analyticsSection.getChildren().addAll(
-            chartCard, trendingCard
+                chartCard, trendingCard
         );
 
         VBox ordersCard = createRecentOrders();
 
         dashboard.getChildren().addAll(
-            cards, analyticsSection, ordersCard
+                cards, analyticsSection, ordersCard
         );
 
         ScrollPane scroll = new ScrollPane(dashboard);
         scroll.setFitToWidth(true);
         scroll.setStyle(
-            "-fx-background: " + cream +
-            "; -fx-background-color: " + cream + ";"
+                "-fx-background: " + cream +
+                        "; -fx-background-color: " + cream + ";"
         );
 
         VBox wrapper = new VBox(scroll);
@@ -251,10 +339,10 @@ public class Main extends Application {
         card.setPadding(new Insets(22));
         card.setPrefHeight(145);
         card.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-background-radius: 20;" +
-            "-fx-border-color: #EEE5DF;" +
-            "-fx-border-radius: 20;"
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 20;" +
+                        "-fx-border-color: #EEE5DF;" +
+                        "-fx-border-radius: 20;"
         );
 
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -279,7 +367,7 @@ public class Main extends Application {
         yAxis.setLabel("Sales");
 
         LineChart<String, Number> chart =
-            new LineChart<>(xAxis, yAxis);
+                new LineChart<>(xAxis, yAxis);
 
         chart.setLegendVisible(false);
         chart.setAnimated(false);
@@ -287,7 +375,7 @@ public class Main extends Application {
         chart.setPrefHeight(300);
 
         XYChart.Series<String, Number> series =
-            new XYChart.Series<>();
+                new XYChart.Series<>();
 
         series.getData().add(new XYChart.Data<>("09:00", 40));
         series.getData().add(new XYChart.Data<>("12:00", 140));
@@ -301,8 +389,8 @@ public class Main extends Application {
         card.getChildren().addAll(title, chart);
 
         card.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-background-radius: 20;"
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 20;"
         );
 
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -323,11 +411,11 @@ public class Main extends Application {
         card.getChildren().add(title);
 
         String[][] products = {
-            {"☕", "Cappuccino", "$85.00", "240"},
-            {"☕", "Latte", "$70.50", "220"},
-            {"🥤", "Frappuccino", "$82.50", "200"},
-            {"☕", "Mocha", "$40.50", "100"},
-            {"☕", "Mocha", "$40.50", "100"}
+                {"☕", "Cappuccino", "$85.00", "240"},
+                {"☕", "Latte", "$70.50", "220"},
+                {"🥤", "Frappuccino", "$82.50", "200"},
+                {"☕", "Mocha", "$40.50", "100"},
+                {"☕", "Mocha", "$40.50", "100"}
         };
 
         for (String[] product : products) {
@@ -346,15 +434,15 @@ public class Main extends Application {
             HBox.setHgrow(spacer, Priority.ALWAYS);
 
             item.getChildren().addAll(
-                icon, name, spacer, quantity
+                    icon, name, spacer, quantity
             );
 
             card.getChildren().add(item);
         }
 
         card.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-background-radius: 20;"
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 20;"
         );
 
         return card;
@@ -373,8 +461,8 @@ public class Main extends Application {
         TableView<String[]> table = new TableView<>();
 
         String[] headers = {
-            "Order", "Items", "Date & Time",
-            "Table", "Price", "Payment"
+                "Order", "Items", "Date & Time",
+                "Table", "Price", "Payment"
         };
 
         for (int i = 0; i < headers.length; i++) {
@@ -382,12 +470,10 @@ public class Main extends Application {
             final int index = i;
 
             TableColumn<String[], String> column =
-                new TableColumn<>(headers[i]);
+                    new TableColumn<>(headers[i]);
 
             column.setCellValueFactory(data ->
-                new SimpleStringProperty(
-                    data.getValue()[index]
-                )
+                    new SimpleStringProperty(data.getValue()[index])
             );
 
             column.setPrefWidth(140);
@@ -395,9 +481,9 @@ public class Main extends Application {
         }
 
         table.setItems(FXCollections.observableArrayList(
-            new String[]{"01", "Cappuccino", "27 Oct 2023", "2B", "$200", "Cash"},
-            new String[]{"02", "Americano", "28 Oct 2023", "8B", "$80", "Card"},
-            new String[]{"03", "Mocha", "29 Oct 2023", "4A", "$120", "Cash"}
+                new String[]{"01", "Cappuccino", "27 Oct 2023", "2B", "$200", "Cash"},
+                new String[]{"02", "Americano", "28 Oct 2023", "8B", "$80", "Card"},
+                new String[]{"03", "Mocha", "29 Oct 2023", "4A", "$120", "Cash"}
         ));
 
         table.setPrefHeight(180);
@@ -405,8 +491,8 @@ public class Main extends Application {
         card.getChildren().addAll(title, table);
 
         card.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-background-radius: 20;"
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 20;"
         );
 
         return card;
@@ -422,197 +508,197 @@ public class Main extends Application {
         Label title = new Label("Offers & Discounts");
         title.setFont(Font.font("Arial", 27));
         title.setStyle(
-            "-fx-text-fill: " + brown +
-            "; -fx-font-weight: bold;"
+                "-fx-text-fill: " + brown +
+                        "; -fx-font-weight: bold;"
         );
 
         Label subtitle = new Label(
-            "Manage cafe offers and discounts"
+                "Manage cafe offers and discounts"
         );
 
         TableView<Offer> table = new TableView<>();
         OfferService service = new OfferService();
 
         TableColumn<Offer, Integer> idColumn =
-            new TableColumn<>("ID");
+                new TableColumn<>("ID");
 
         idColumn.setCellValueFactory(data ->
-            new javafx.beans.property.SimpleObjectProperty<>(
-                data.getValue().getOfferId()
-            )
+                new javafx.beans.property.SimpleObjectProperty<>(
+                        data.getValue().getOfferId()
+                )
         );
 
         TableColumn<Offer, String> nameColumn =
-            new TableColumn<>("Offer Name");
+                new TableColumn<>("Offer Name");
 
         nameColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getOfferName()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getOfferName()
+                )
         );
 
         TableColumn<Offer, String> typeColumn =
-            new TableColumn<>("Discount Type");
+                new TableColumn<>("Discount Type");
 
         typeColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getDiscountType()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getDiscountType()
+                )
         );
 
         TableColumn<Offer, String> valueColumn =
-            new TableColumn<>("Discount Value");
+                new TableColumn<>("Discount Value");
 
         valueColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getDiscountValue().toString()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getDiscountValue().toString()
+                )
         );
 
         TableColumn<Offer, String> startColumn =
-            new TableColumn<>("Start Date");
+                new TableColumn<>("Start Date");
 
         startColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getStartDate().toString()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getStartDate().toString()
+                )
         );
 
         TableColumn<Offer, String> endColumn =
-            new TableColumn<>("End Date");
+                new TableColumn<>("End Date");
 
         endColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getEndDate().toString()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getEndDate().toString()
+                )
         );
 
         TableColumn<Offer, String> statusColumn =
-            new TableColumn<>("Status");
+                new TableColumn<>("Status");
 
         statusColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().isActive() ? "Active" : "Inactive"
-            )
+                new SimpleStringProperty(
+                        data.getValue().isActive() ? "Active" : "Inactive"
+                )
         );
 
         // ACTIONS COLUMN
         TableColumn<Offer, Void> actionColumn =
-            new TableColumn<>("Actions");
+                new TableColumn<>("Actions");
 
         actionColumn.setCellFactory(column ->
-            new TableCell<Offer, Void>() {
+                new TableCell<Offer, Void>() {
 
-                private final Button actionButton = new Button();
-                private final Button editButton = new Button();
-                private final HBox buttons = new HBox(5);
+                    private final Button actionButton = new Button();
+                    private final Button editButton = new Button();
+                    private final HBox buttons = new HBox(5);
 
-                {
-                    buttons.setAlignment(Pos.CENTER);
+                    {
+                        buttons.setAlignment(Pos.CENTER);
 
-                    editButton.setText("Edit");
-                    editButton.setStyle(
-                        "-fx-background-color: #D69B54;" +
-                        "-fx-text-fill: white;"
-                    );
-
-                    editButton.setOnAction(event -> {
-
-                        Offer selectedOffer = getTableView()
-                            .getItems().get(getIndex());
-
-                        showEditOfferDialog(
-                            table, service, selectedOffer
+                        editButton.setText("Edit");
+                        editButton.setStyle(
+                                "-fx-background-color: #D69B54;" +
+                                        "-fx-text-fill: white;"
                         );
-                    });
 
-                    actionButton.setOnAction(event -> {
+                        editButton.setOnAction(event -> {
 
-                        Offer selectedOffer = getTableView()
-                            .getItems().get(getIndex());
+                            Offer selectedOffer = getTableView()
+                                    .getItems().get(getIndex());
 
-                        boolean newStatus = !selectedOffer.isActive();
+                            showEditOfferDialog(
+                                    table, service, selectedOffer
+                            );
+                        });
 
-                        try {
-                            service.updateOfferStatus(
-                                selectedOffer.getOfferId(),
-                                newStatus
+                        actionButton.setOnAction(event -> {
+
+                            Offer selectedOffer = getTableView()
+                                    .getItems().get(getIndex());
+
+                            boolean newStatus = !selectedOffer.isActive();
+
+                            try {
+                                service.updateOfferStatus(
+                                        selectedOffer.getOfferId(),
+                                        newStatus
+                                );
+
+                                table.setItems(
+                                        FXCollections.observableArrayList(
+                                                service.getAllOffers()
+                                        )
+                                );
+
+                            } catch (Exception ex) {
+                                ex.printStackTrace();
+
+                                showAlert(
+                                        Alert.AlertType.ERROR,
+                                        "Error",
+                                        "Could not update offer status: " +
+                                                ex.getMessage()
+                                );
+                            }
+                        });
+
+                        buttons.getChildren().addAll(
+                                editButton, actionButton
+                        );
+                    }
+
+                    @Override
+                    protected void updateItem(Void item, boolean empty) {
+                        super.updateItem(item, empty);
+
+                        if (empty || getIndex() < 0 ||
+                                getIndex() >= getTableView().getItems().size()) {
+                            setGraphic(null);
+                        } else {
+
+                            Offer offer = getTableView()
+                                    .getItems().get(getIndex());
+
+                            actionButton.setText(
+                                    offer.isActive() ? "Deactivate" : "Activate"
                             );
 
-                            table.setItems(
-                                FXCollections.observableArrayList(
-                                    service.getAllOffers()
-                                )
+                            actionButton.setStyle(
+                                    offer.isActive()
+                                            ? "-fx-background-color: #C65D4B; -fx-text-fill: white;"
+                                            : "-fx-background-color: #47864C; -fx-text-fill: white;"
                             );
 
-                        } catch (Exception ex) {
-                            ex.printStackTrace();
-
-                            showAlert(
-                                Alert.AlertType.ERROR,
-                                "Error",
-                                "Could not update offer status: " +
-                                ex.getMessage()
-                            );
+                            setGraphic(buttons);
                         }
-                    });
-
-                    buttons.getChildren().addAll(
-                        editButton, actionButton
-                    );
-                }
-
-                @Override
-                protected void updateItem(Void item, boolean empty) {
-                    super.updateItem(item, empty);
-
-                    if (empty || getIndex() < 0 ||
-                            getIndex() >= getTableView().getItems().size()) {
-                        setGraphic(null);
-                    } else {
-
-                        Offer offer = getTableView()
-                            .getItems().get(getIndex());
-
-                        actionButton.setText(
-                            offer.isActive() ? "Deactivate" : "Activate"
-                        );
-
-                        actionButton.setStyle(
-                            offer.isActive()
-                                ? "-fx-background-color: #C65D4B; -fx-text-fill: white;"
-                                : "-fx-background-color: #47864C; -fx-text-fill: white;"
-                        );
-
-                        setGraphic(buttons);
                     }
                 }
-            }
         );
 
         table.getColumns().addAll(
-            idColumn, nameColumn, typeColumn, valueColumn,
-            startColumn, endColumn, statusColumn, actionColumn
+                idColumn, nameColumn, typeColumn, valueColumn,
+                startColumn, endColumn, statusColumn, actionColumn
         );
 
         table.setColumnResizePolicy(
-            TableView.CONSTRAINED_RESIZE_POLICY
+                TableView.CONSTRAINED_RESIZE_POLICY
         );
 
         // LOAD OFFERS
         try {
             table.setItems(
-                FXCollections.observableArrayList(
-                    service.getAllOffers()
-                )
+                    FXCollections.observableArrayList(
+                            service.getAllOffers()
+                    )
             );
         } catch (Exception e) {
             e.printStackTrace();
 
             showAlert(
-                Alert.AlertType.ERROR,
-                "Database Error",
-                "Could not load offers: " + e.getMessage()
+                    Alert.AlertType.ERROR,
+                    "Database Error",
+                    "Could not load offers: " + e.getMessage()
             );
         }
 
@@ -620,27 +706,27 @@ public class Main extends Application {
         Button refreshButton = new Button("↻ Refresh");
 
         refreshButton.setStyle(
-            "-fx-background-color: " + brown + ";" +
-            "-fx-text-fill: white;" +
-            "-fx-font-size: 14px;" +
-            "-fx-background-radius: 8;" +
-            "-fx-cursor: hand;"
+                "-fx-background-color: " + brown + ";" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-background-radius: 8;" +
+                        "-fx-cursor: hand;"
         );
 
         refreshButton.setOnAction(e -> {
             try {
                 table.setItems(
-                    FXCollections.observableArrayList(
-                        service.getAllOffers()
-                    )
+                        FXCollections.observableArrayList(
+                                service.getAllOffers()
+                        )
                 );
             } catch (Exception ex) {
                 ex.printStackTrace();
 
                 showAlert(
-                    Alert.AlertType.ERROR,
-                    "Refresh Error",
-                    "Could not refresh offers: " + ex.getMessage()
+                        Alert.AlertType.ERROR,
+                        "Refresh Error",
+                        "Could not refresh offers: " + ex.getMessage()
                 );
             }
         });
@@ -649,22 +735,22 @@ public class Main extends Application {
         Button addButton = new Button("+ Add Offer");
 
         addButton.setStyle(
-            "-fx-background-color: #47864C;" +
-            "-fx-text-fill: white;" +
-            "-fx-font-size: 14px;" +
-            "-fx-background-radius: 8;" +
-            "-fx-cursor: hand;"
+                "-fx-background-color: #47864C;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-background-radius: 8;" +
+                        "-fx-cursor: hand;"
         );
 
         addButton.setOnAction(e ->
-            showAddOfferDialog(table, service)
+                showAddOfferDialog(table, service)
         );
 
         HBox actions = new HBox(10, addButton, refreshButton);
         actions.setAlignment(Pos.CENTER_RIGHT);
 
         page.getChildren().addAll(
-            title, subtitle, actions, table
+                title, subtitle, actions, table
         );
 
         VBox.setVgrow(table, Priority.ALWAYS);
@@ -701,8 +787,8 @@ public class Main extends Application {
         Label title = new Label(pageName);
         title.setFont(Font.font("Arial", 27));
         title.setStyle(
-            "-fx-text-fill: " + brown +
-            "; -fx-font-weight: bold;"
+                "-fx-text-fill: " + brown +
+                        "; -fx-font-weight: bold;"
         );
 
         Label description = new Label("Welcome to " + pageName);
@@ -723,12 +809,12 @@ public class Main extends Application {
         Label title = new Label("Order History");
         title.setFont(Font.font("Arial", 27));
         title.setStyle(
-            "-fx-text-fill: " + brown +
-            "; -fx-font-weight: bold;"
+                "-fx-text-fill: " + brown +
+                        "; -fx-font-weight: bold;"
         );
 
         Label subtitle = new Label(
-            "View and search previous cafe orders"
+                "View and search previous cafe orders"
         );
 
         TextField searchField = new TextField();
@@ -738,92 +824,92 @@ public class Main extends Application {
         TableView<Order> table = new TableView<>();
 
         TableColumn<Order, String> orderNumberColumn =
-            new TableColumn<>("Order Number");
+                new TableColumn<>("Order Number");
 
         orderNumberColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getOrderNumber()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getOrderNumber()
+                )
         );
 
         TableColumn<Order, String> dateColumn =
-            new TableColumn<>("Order Date");
+                new TableColumn<>("Order Date");
 
         dateColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                String.valueOf(data.getValue().getOrderDate())
-            )
+                new SimpleStringProperty(
+                        String.valueOf(data.getValue().getOrderDate())
+                )
         );
 
         TableColumn<Order, String> typeColumn =
-            new TableColumn<>("Order Type");
+                new TableColumn<>("Order Type");
 
         typeColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getOrderType()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getOrderType()
+                )
         );
 
         TableColumn<Order, String> tableColumn =
-            new TableColumn<>("Table Number");
+                new TableColumn<>("Table Number");
 
         tableColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getTableNumber() == null
-                    ? "Takeaway"
-                    : String.valueOf(data.getValue().getTableNumber())
-            )
+                new SimpleStringProperty(
+                        data.getValue().getTableNumber() == null
+                                ? "Takeaway"
+                                : String.valueOf(data.getValue().getTableNumber())
+                )
         );
 
         TableColumn<Order, String> employeeColumn =
-            new TableColumn<>("Employee");
+                new TableColumn<>("Employee");
 
         employeeColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getEmployeeName()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getEmployeeName()
+                )
         );
 
         TableColumn<Order, String> amountColumn =
-            new TableColumn<>("Total Amount");
+                new TableColumn<>("Total Amount");
 
         amountColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getTotalAmount().toString()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getTotalAmount().toString()
+                )
         );
 
         TableColumn<Order, String> statusColumn =
-            new TableColumn<>("Order Status");
+                new TableColumn<>("Order Status");
 
         statusColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getOrderStatus()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getOrderStatus()
+                )
         );
 
         TableColumn<Order, String> paymentColumn =
-            new TableColumn<>("Payment Status");
+                new TableColumn<>("Payment Status");
 
         paymentColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getPaymentStatus()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getPaymentStatus()
+                )
         );
 
         table.getColumns().addAll(
-            orderNumberColumn,
-            dateColumn,
-            typeColumn,
-            tableColumn,
-            employeeColumn,
-            amountColumn,
-            statusColumn,
-            paymentColumn
+                orderNumberColumn,
+                dateColumn,
+                typeColumn,
+                tableColumn,
+                employeeColumn,
+                amountColumn,
+                statusColumn,
+                paymentColumn
         );
 
         table.setColumnResizePolicy(
-            TableView.CONSTRAINED_RESIZE_POLICY
+                TableView.CONSTRAINED_RESIZE_POLICY
         );
 
         OrderService service = new OrderService();
@@ -831,17 +917,17 @@ public class Main extends Application {
         // LOAD ORDERS
         try {
             table.setItems(
-                FXCollections.observableArrayList(
-                    service.getAllOrders()
-                )
+                    FXCollections.observableArrayList(
+                            service.getAllOrders()
+                    )
             );
         } catch (Exception e) {
             e.printStackTrace();
 
             showAlert(
-                Alert.AlertType.ERROR,
-                "Database Error",
-                "Could not load orders: " + e.getMessage()
+                    Alert.AlertType.ERROR,
+                    "Database Error",
+                    "Could not load orders: " + e.getMessage()
             );
         }
 
@@ -851,49 +937,49 @@ public class Main extends Application {
         refreshButton.setOnAction(e -> {
             try {
                 table.setItems(
-                    FXCollections.observableArrayList(
-                        service.getAllOrders()
-                    )
+                        FXCollections.observableArrayList(
+                                service.getAllOrders()
+                        )
                 );
             } catch (Exception ex) {
                 ex.printStackTrace();
 
                 showAlert(
-                    Alert.AlertType.ERROR,
-                    "Refresh Error",
-                    "Could not refresh order history: " +
-                    ex.getMessage()
+                        Alert.AlertType.ERROR,
+                        "Refresh Error",
+                        "Could not refresh order history: " +
+                                ex.getMessage()
                 );
             }
         });
 
         // SEARCH ORDERS
         searchField.textProperty().addListener(
-            (observable, oldValue, newValue) -> {
-                try {
-                    table.setItems(
-                        FXCollections.observableArrayList(
-                            service.searchOrders(newValue)
-                        )
-                    );
-                } catch (Exception ex) {
-                    ex.printStackTrace();
+                (observable, oldValue, newValue) -> {
+                    try {
+                        table.setItems(
+                                FXCollections.observableArrayList(
+                                        service.searchOrders(newValue)
+                                )
+                        );
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
 
-                    showAlert(
-                        Alert.AlertType.ERROR,
-                        "Search Error",
-                        "Could not search orders: " +
-                        ex.getMessage()
-                    );
+                        showAlert(
+                                Alert.AlertType.ERROR,
+                                "Search Error",
+                                "Could not search orders: " +
+                                        ex.getMessage()
+                        );
+                    }
                 }
-            }
         );
 
         HBox controls = new HBox(10, searchField, refreshButton);
         controls.setAlignment(Pos.CENTER_LEFT);
 
         page.getChildren().addAll(
-            title, subtitle, controls, table
+                title, subtitle, controls, table
         );
 
         VBox.setVgrow(table, Priority.ALWAYS);
@@ -911,8 +997,8 @@ public class Main extends Application {
         Label title = new Label("Payment History");
         title.setFont(Font.font("Arial", 27));
         title.setStyle(
-            "-fx-text-fill: " + brown +
-            "; -fx-font-weight: bold;"
+                "-fx-text-fill: " + brown +
+                        "; -fx-font-weight: bold;"
         );
 
         TextField searchField = new TextField();
@@ -923,73 +1009,73 @@ public class Main extends Application {
         Button refreshButton = new Button("Refresh");
 
         HBox searchBox = new HBox(
-            10, searchField, searchButton, refreshButton
+                10, searchField, searchButton, refreshButton
         );
         searchBox.setAlignment(Pos.CENTER_LEFT);
 
         TableView<Payment> table = new TableView<>();
 
         TableColumn<Payment, Integer> idColumn =
-            new TableColumn<>("Payment ID");
+                new TableColumn<>("Payment ID");
 
         idColumn.setCellValueFactory(data ->
-            new javafx.beans.property.SimpleObjectProperty<>(
-                data.getValue().getPaymentId()
-            )
+                new javafx.beans.property.SimpleObjectProperty<>(
+                        data.getValue().getPaymentId()
+                )
         );
 
         TableColumn<Payment, String> orderColumn =
-            new TableColumn<>("Order Number");
+                new TableColumn<>("Order Number");
 
         orderColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getOrderNumber()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getOrderNumber()
+                )
         );
 
         TableColumn<Payment, String> dateColumn =
-            new TableColumn<>("Payment Date");
+                new TableColumn<>("Payment Date");
 
         dateColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getPaymentDate().toString().replace("T", " ")
-            )
+                new SimpleStringProperty(
+                        data.getValue().getPaymentDate().toString().replace("T", " ")
+                )
         );
 
         TableColumn<Payment, String> cashierColumn =
-            new TableColumn<>("Cashier Name");
+                new TableColumn<>("Cashier Name");
 
         cashierColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getCashierName()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getCashierName()
+                )
         );
 
         TableColumn<Payment, String> amountColumn =
-            new TableColumn<>("Amount");
+                new TableColumn<>("Amount");
 
         amountColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getAmount().toString()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getAmount().toString()
+                )
         );
 
         TableColumn<Payment, String> methodColumn =
-            new TableColumn<>("Payment Method");
+                new TableColumn<>("Payment Method");
 
         methodColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(
-                data.getValue().getPaymentMethod()
-            )
+                new SimpleStringProperty(
+                        data.getValue().getPaymentMethod()
+                )
         );
 
         table.getColumns().addAll(
-            idColumn, orderColumn, dateColumn,
-            cashierColumn, amountColumn, methodColumn
+                idColumn, orderColumn, dateColumn,
+                cashierColumn, amountColumn, methodColumn
         );
 
         table.setColumnResizePolicy(
-            TableView.CONSTRAINED_RESIZE_POLICY
+                TableView.CONSTRAINED_RESIZE_POLICY
         );
 
         PaymentService paymentService = new PaymentService();
@@ -997,13 +1083,13 @@ public class Main extends Application {
         Runnable loadPayments = () -> {
             try {
                 table.getItems().setAll(
-                    paymentService.getAllPayments()
+                        paymentService.getAllPayments()
                 );
             } catch (Exception e) {
                 showAlert(
-                    Alert.AlertType.ERROR,
-                    "Database Error",
-                    "Could not load payments: " + e.getMessage()
+                        Alert.AlertType.ERROR,
+                        "Database Error",
+                        "Could not load payments: " + e.getMessage()
                 );
             }
         };
@@ -1011,13 +1097,13 @@ public class Main extends Application {
         searchButton.setOnAction(e -> {
             try {
                 table.getItems().setAll(
-                    paymentService.searchPayments(searchField.getText())
+                        paymentService.searchPayments(searchField.getText())
                 );
             } catch (Exception ex) {
                 showAlert(
-                    Alert.AlertType.ERROR,
-                    "Search Error",
-                    ex.getMessage()
+                        Alert.AlertType.ERROR,
+                        "Search Error",
+                        ex.getMessage()
                 );
             }
         });
@@ -1037,8 +1123,6 @@ public class Main extends Application {
     }
 
     // SALES REPORTS PAGE
-    
-    // SALES REPORTS PAGE
     private VBox createSalesReportsPage() {
 
         VBox page = new VBox(20);
@@ -1048,12 +1132,12 @@ public class Main extends Application {
         Label title = new Label("Sales Reports");
         title.setFont(Font.font("Arial", 27));
         title.setStyle(
-            "-fx-text-fill: " + brown +
-            "; -fx-font-weight: bold;"
+                "-fx-text-fill: " + brown +
+                        "; -fx-font-weight: bold;"
         );
 
         Label subtitle = new Label(
-            "Daily and monthly sales performance"
+                "Daily and monthly sales performance"
         );
 
         ComboBox<String> periodBox = new ComboBox<>();
@@ -1064,17 +1148,17 @@ public class Main extends Application {
 
         Button generateButton = new Button("Generate Report");
         generateButton.setStyle(
-            "-fx-background-color: " + brown +
-            "; -fx-text-fill: white;"
+                "-fx-background-color: " + brown +
+                        "; -fx-text-fill: white;"
         );
 
         HBox filters = new HBox(
-            12,
-            new Label("Report Period:"),
-            periodBox,
-            new Label("Date:"),
-            datePicker,
-            generateButton
+                12,
+                new Label("Report Period:"),
+                periodBox,
+                new Label("Date:"),
+                datePicker,
+                generateButton
         );
         filters.setAlignment(Pos.CENTER_LEFT);
 
@@ -1086,9 +1170,9 @@ public class Main extends Application {
         HBox summaryCards = new HBox(15);
 
         summaryCards.getChildren().addAll(
-            createReportCard("Total Sales", totalSalesValue),
-            createReportCard("Paid Orders", paidOrdersValue),
-            createReportCard("Total Discounts", discountsValue)
+                createReportCard("Total Sales", totalSalesValue),
+                createReportCard("Paid Orders", paidOrdersValue),
+                createReportCard("Total Discounts", discountsValue)
         );
 
         // PAYMENT METHODS TABLE
@@ -1098,25 +1182,25 @@ public class Main extends Application {
         TableView<String[]> paymentTable = new TableView<>();
 
         TableColumn<String[], String> methodColumn =
-            new TableColumn<>("Payment Method");
+                new TableColumn<>("Payment Method");
 
         methodColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(data.getValue()[0])
+                new SimpleStringProperty(data.getValue()[0])
         );
 
         TableColumn<String[], String> salesColumn =
-            new TableColumn<>("Total Sales");
+                new TableColumn<>("Total Sales");
 
         salesColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(data.getValue()[1])
+                new SimpleStringProperty(data.getValue()[1])
         );
 
         paymentTable.getColumns().addAll(
-            methodColumn, salesColumn
+                methodColumn, salesColumn
         );
 
         paymentTable.setColumnResizePolicy(
-            TableView.CONSTRAINED_RESIZE_POLICY
+                TableView.CONSTRAINED_RESIZE_POLICY
         );
 
         // BEST SELLING ITEMS TABLE
@@ -1126,25 +1210,25 @@ public class Main extends Application {
         TableView<String[]> bestSellerTable = new TableView<>();
 
         TableColumn<String[], String> itemColumn =
-            new TableColumn<>("Item Name");
+                new TableColumn<>("Item Name");
 
         itemColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(data.getValue()[0])
+                new SimpleStringProperty(data.getValue()[0])
         );
 
         TableColumn<String[], String> quantityColumn =
-            new TableColumn<>("Quantity Sold");
+                new TableColumn<>("Quantity Sold");
 
         quantityColumn.setCellValueFactory(data ->
-            new SimpleStringProperty(data.getValue()[1])
+                new SimpleStringProperty(data.getValue()[1])
         );
 
         bestSellerTable.getColumns().addAll(
-            itemColumn, quantityColumn
+                itemColumn, quantityColumn
         );
 
         bestSellerTable.setColumnResizePolicy(
-            TableView.CONSTRAINED_RESIZE_POLICY
+                TableView.CONSTRAINED_RESIZE_POLICY
         );
 
         // DAILY SALES CHART
@@ -1158,7 +1242,7 @@ public class Main extends Application {
         yAxis.setLabel("Sales");
 
         LineChart<String, Number> chart =
-            new LineChart<>(xAxis, yAxis);
+                new LineChart<>(xAxis, yAxis);
 
         chart.setTitle("Sales Performance");
         chart.setLegendVisible(false);
@@ -1167,16 +1251,16 @@ public class Main extends Application {
 
         // REPORT SERVICE
         SalesReportService reportService =
-            new SalesReportService();
+                new SalesReportService();
 
         // GENERATE REPORT
         generateButton.setOnAction(event -> {
 
             if (datePicker.getValue() == null) {
                 showAlert(
-                    Alert.AlertType.WARNING,
-                    "Missing Date",
-                    "Please select a date."
+                        Alert.AlertType.WARNING,
+                        "Missing Date",
+                        "Please select a date."
                 );
                 return;
             }
@@ -1202,27 +1286,27 @@ public class Main extends Application {
 
                 // TOTAL SALES
                 BigDecimal totalSales =
-                    reportService.getTotalSales(startDate, endDate);
+                        reportService.getTotalSales(startDate, endDate);
 
                 totalSalesValue.setText(
-                    totalSales.toPlainString()
+                        totalSales.toPlainString()
                 );
 
                 // PAID ORDERS
                 int paidOrders =
-                    reportService.getPaidOrdersCount(
-                        startDate, endDate
-                    );
+                        reportService.getPaidOrdersCount(
+                                startDate, endDate
+                        );
 
                 paidOrdersValue.setText(
-                    String.valueOf(paidOrders)
+                        String.valueOf(paidOrders)
                 );
 
                 // SALES BY PAYMENT METHOD
                 Map<String, BigDecimal> paymentResults =
-                    reportService.getSalesByPaymentMethod(
-                        startDate, endDate
-                    );
+                        reportService.getSalesByPaymentMethod(
+                                startDate, endDate
+                        );
 
                 paymentTable.getItems().clear();
 
@@ -1230,18 +1314,18 @@ public class Main extends Application {
                         : paymentResults.entrySet()) {
 
                     paymentTable.getItems().add(
-                        new String[]{
-                            entry.getKey(),
-                            entry.getValue().toPlainString()
-                        }
+                            new String[]{
+                                    entry.getKey(),
+                                    entry.getValue().toPlainString()
+                            }
                     );
                 }
 
                 // BEST SELLING ITEMS
                 Map<String, Integer> bestSellers =
-                    reportService.getBestSellingItems(
-                        startDate, endDate
-                    );
+                        reportService.getBestSellingItems(
+                                startDate, endDate
+                        );
 
                 bestSellerTable.getItems().clear();
 
@@ -1249,30 +1333,30 @@ public class Main extends Application {
                         : bestSellers.entrySet()) {
 
                     bestSellerTable.getItems().add(
-                        new String[]{
-                            entry.getKey(),
-                            String.valueOf(entry.getValue())
-                        }
+                            new String[]{
+                                    entry.getKey(),
+                                    String.valueOf(entry.getValue())
+                            }
                     );
                 }
 
                 // DAILY SALES CHART
                 Map<LocalDate, BigDecimal> dailySales =
-                    reportService.getDailySales(
-                        startDate, endDate
-                    );
+                        reportService.getDailySales(
+                                startDate, endDate
+                        );
 
                 XYChart.Series<String, Number> series =
-                    new XYChart.Series<>();
+                        new XYChart.Series<>();
 
                 for (Map.Entry<LocalDate, BigDecimal> entry
                         : dailySales.entrySet()) {
 
                     series.getData().add(
-                        new XYChart.Data<>(
-                            entry.getKey().toString(),
-                            entry.getValue().doubleValue()
-                        )
+                            new XYChart.Data<>(
+                                    entry.getKey().toString(),
+                                    entry.getValue().doubleValue()
+                            )
                     );
                 }
 
@@ -1286,64 +1370,64 @@ public class Main extends Application {
                 ex.printStackTrace();
 
                 showAlert(
-                    Alert.AlertType.ERROR,
-                    "Report Error",
-                    "Could not generate report: " +
-                    ex.getMessage()
+                        Alert.AlertType.ERROR,
+                        "Report Error",
+                        "Could not generate report: " +
+                                ex.getMessage()
                 );
             }
         });
 
         VBox paymentCard = new VBox(
-            12, paymentTitle, paymentTable
+                12, paymentTitle, paymentTable
         );
         paymentCard.setPadding(new Insets(20));
         paymentCard.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-background-radius: 15;"
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 15;"
         );
 
         VBox bestSellerCard = new VBox(
-            12, bestSellerTitle, bestSellerTable
+                12, bestSellerTitle, bestSellerTable
         );
         bestSellerCard.setPadding(new Insets(20));
         bestSellerCard.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-background-radius: 15;"
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 15;"
         );
 
         VBox chartCard = new VBox(
-            12, chartTitle, chart
+                12, chartTitle, chart
         );
         chartCard.setPadding(new Insets(20));
         chartCard.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-background-radius: 15;"
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 15;"
         );
 
         Label pendingMessage = new Label(
-            "Total Discounts will be connected after confirming " +
-            "the shared database structure."
+                "Total Discounts will be connected after confirming " +
+                        "the shared database structure."
         );
         pendingMessage.setWrapText(true);
         pendingMessage.setStyle("-fx-text-fill: #777777;");
 
         page.getChildren().addAll(
-            title,
-            subtitle,
-            filters,
-            summaryCards,
-            paymentCard,
-            bestSellerCard,
-            chartCard,
-            pendingMessage
+                title,
+                subtitle,
+                filters,
+                summaryCards,
+                paymentCard,
+                bestSellerCard,
+                chartCard,
+                pendingMessage
         );
 
         ScrollPane scroll = new ScrollPane(page);
         scroll.setFitToWidth(true);
         scroll.setStyle(
-            "-fx-background: " + cream +
-            "; -fx-background-color: " + cream + ";"
+                "-fx-background: " + cream +
+                        "; -fx-background-color: " + cream + ";"
         );
 
         VBox wrapper = new VBox(scroll);
@@ -1370,8 +1454,8 @@ public class Main extends Application {
         card.setPadding(new Insets(22));
         card.setPrefHeight(120);
         card.setStyle(
-            "-fx-background-color: white;" +
-            "-fx-background-radius: 15;"
+                "-fx-background-color: white;" +
+                        "-fx-background-radius: 15;"
         );
 
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -1390,12 +1474,12 @@ public class Main extends Application {
         dialog.setHeaderText("Enter Offer Details");
 
         ButtonType saveButton = new ButtonType(
-            "Save Offer",
-            ButtonBar.ButtonData.OK_DONE
+                "Save Offer",
+                ButtonBar.ButtonData.OK_DONE
         );
 
         dialog.getDialogPane().getButtonTypes().addAll(
-            saveButton, ButtonType.CANCEL
+                saveButton, ButtonType.CANCEL
         );
 
         TextField nameField = new TextField();
@@ -1451,42 +1535,42 @@ public class Main extends Application {
                         || endDatePicker.getValue() == null) {
 
                     throw new IllegalArgumentException(
-                        "Please fill in all required fields."
+                            "Please fill in all required fields."
                     );
                 }
 
                 BigDecimal value = new BigDecimal(valueText);
 
                 Offer offer = new Offer(
-                    0,
-                    name,
-                    description,
-                    type,
-                    value,
-                    startDatePicker.getValue(),
-                    endDatePicker.getValue(),
-                    activeCheckBox.isSelected()
+                        0,
+                        name,
+                        description,
+                        type,
+                        value,
+                        startDatePicker.getValue(),
+                        endDatePicker.getValue(),
+                        activeCheckBox.isSelected()
                 );
 
                 int generatedId = service.addOffer(offer);
 
                 table.setItems(
-                    FXCollections.observableArrayList(
-                        service.getAllOffers()
-                    )
+                        FXCollections.observableArrayList(
+                                service.getAllOffers()
+                        )
                 );
 
                 showAlert(
-                    Alert.AlertType.INFORMATION,
-                    "Success",
-                    "Offer added successfully! ID: " + generatedId
+                        Alert.AlertType.INFORMATION,
+                        "Success",
+                        "Offer added successfully! ID: " + generatedId
                 );
 
             } catch (Exception ex) {
                 showAlert(
-                    Alert.AlertType.ERROR,
-                    "Add Offer Error",
-                    "Could not add offer: " + ex.getMessage()
+                        Alert.AlertType.ERROR,
+                        "Add Offer Error",
+                        "Could not add offer: " + ex.getMessage()
                 );
             }
         });
@@ -1504,18 +1588,18 @@ public class Main extends Application {
         dialog.setHeaderText("Update Offer Details");
 
         ButtonType saveButton = new ButtonType(
-            "Save Changes",
-            ButtonBar.ButtonData.OK_DONE
+                "Save Changes",
+                ButtonBar.ButtonData.OK_DONE
         );
 
         dialog.getDialogPane().getButtonTypes().addAll(
-            saveButton, ButtonType.CANCEL
+                saveButton, ButtonType.CANCEL
         );
 
         TextField nameField = new TextField(offer.getOfferName());
 
         TextArea descriptionField =
-            new TextArea(offer.getDescription());
+                new TextArea(offer.getDescription());
 
         descriptionField.setPrefRowCount(3);
 
@@ -1524,13 +1608,13 @@ public class Main extends Application {
         typeBox.setValue(offer.getDiscountType());
 
         TextField valueField =
-            new TextField(offer.getDiscountValue().toString());
+                new TextField(offer.getDiscountValue().toString());
 
         DatePicker startDatePicker =
-            new DatePicker(offer.getStartDate());
+                new DatePicker(offer.getStartDate());
 
         DatePicker endDatePicker =
-            new DatePicker(offer.getEndDate());
+                new DatePicker(offer.getEndDate());
 
         CheckBox activeCheckBox = new CheckBox("Active");
         activeCheckBox.setSelected(offer.isActive());
@@ -1568,40 +1652,40 @@ public class Main extends Application {
                         || endDatePicker.getValue() == null) {
 
                     throw new IllegalArgumentException(
-                        "Please fill in all required fields."
+                            "Please fill in all required fields."
                     );
                 }
 
                 Offer updatedOffer = new Offer(
-                    offer.getOfferId(),
-                    name,
-                    description,
-                    type,
-                    new BigDecimal(valueText),
-                    startDatePicker.getValue(),
-                    endDatePicker.getValue(),
-                    activeCheckBox.isSelected()
+                        offer.getOfferId(),
+                        name,
+                        description,
+                        type,
+                        new BigDecimal(valueText),
+                        startDatePicker.getValue(),
+                        endDatePicker.getValue(),
+                        activeCheckBox.isSelected()
                 );
 
                 service.updateOffer(updatedOffer);
 
                 table.setItems(
-                    FXCollections.observableArrayList(
-                        service.getAllOffers()
-                    )
+                        FXCollections.observableArrayList(
+                                service.getAllOffers()
+                        )
                 );
 
                 showAlert(
-                    Alert.AlertType.INFORMATION,
-                    "Success",
-                    "Offer updated successfully!"
+                        Alert.AlertType.INFORMATION,
+                        "Success",
+                        "Offer updated successfully!"
                 );
 
             } catch (Exception ex) {
                 showAlert(
-                    Alert.AlertType.ERROR,
-                    "Edit Offer Error",
-                    "Could not update offer: " + ex.getMessage()
+                        Alert.AlertType.ERROR,
+                        "Edit Offer Error",
+                        "Could not update offer: " + ex.getMessage()
                 );
             }
         });
